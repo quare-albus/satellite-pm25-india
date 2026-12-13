@@ -402,6 +402,40 @@ Potential improvements include:
 
 ---
 
+## Reproducible setup
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -e ".[dev]"
+copy .env.example .env
+```
+
+Place source data under `data/raw` and processed intermediates under `data/processed`.
+The core package exposes two commands:
+
+```powershell
+pm25-build-dataset
+pm25-train --cutoff 2025-10-01
+```
+
+For a specific repository or input path:
+
+```powershell
+pm25-build-dataset --root C:\path\to\repo
+pm25-train --root C:\path\to\repo --input C:\path\to\master.parquet
+```
+
+## Development
+
+```powershell
+python -m pytest
+python -m pip check
+```
+
+---
+
 ## Author
 
 Independent atmospheric machine learning and geospatial data engineering project developed as part of exploration into satellite-based air quality estimation and environmental data science.
