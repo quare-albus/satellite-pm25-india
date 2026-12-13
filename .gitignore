@@ -3,6 +3,7 @@ __pycache__/
 *.py[cod]
 *.pyc
 .venv
+**/config.json
 
 config/*
 !config/sources.yaml

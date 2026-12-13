@@ -408,7 +408,7 @@ Potential improvements include:
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
-python -m pip install -e ".[dev]"
+python -m pip install -e ".[dev,data]"
 copy .env.example .env
 ```
 
@@ -432,6 +432,22 @@ pm25-train --root C:\path\to\repo --input C:\path\to\master.parquet
 ```powershell
 python -m pytest
 python -m pip check
+```
+
+### INSAT-3DR metadata and processing
+
+The INSAT-3DR validator writes its JSONL manifest and upserts granule provenance into
+PostgreSQL. `quality_control.py` updates validation metadata, and `extract_aod.py`
+registers each NetCDF output in `insat3dr_processing_artifacts`. The schema is created
+idempotently when metadata is first written. Configure `DB_HOST`, `DB_PORT`, `DB_NAME`,
+`DB_USER`, and `DB_PASSWORD` in `.env`; use `--skip-db` for an offline file-only run.
+
+```powershell
+python -m ingestion.insat3dr.validate_download
+python -m processing.insat3dr.inspect_hdf
+python -m processing.insat3dr.quality_control
+python -m processing.insat3dr.extract_aod --force
+python -m pytest tests/test_insat3dr_metadata.py tests/test_insat3dr_processing.py
 ```
 
 ---

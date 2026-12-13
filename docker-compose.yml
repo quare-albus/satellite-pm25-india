@@ -20,11 +20,15 @@ services:
   python:
     build: .
     container_name: satellite-pm25-india-python
+    env_file:
+      - .env
+    volumes:
+      - .:/app
+      - ./data:/data
+      - ./logs:/app/logs
     depends_on:
       db:
         condition: service_healthy
-    volumes:
-      - .:/app
     command: ["python", "main.py"]
     ports:
       - "8000:8000"

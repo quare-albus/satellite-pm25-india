@@ -1,0 +1,5 @@
+requests
+tqdm==4.67.3
+PyYAML
+python-dotenv
+h5py

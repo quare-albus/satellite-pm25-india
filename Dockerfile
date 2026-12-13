@@ -1,14 +1,14 @@
-FROM python:3.12-slim
 
-# Set the working directory
-WORKDIR /app    
+FROM python:3.11-slim
 
-# Copy the requirements file into the container
+WORKDIR /app
+
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+
 COPY requirements.txt .
-
-# Install the dependencies
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
-CMD ["python", "main.py"]
+CMD ["python", "-m", "ingestion.insat3dr.run_download", "--dry-run"]
