@@ -1,0 +1,1 @@
+"""Vendor API client for INSAT-3DR ingestion."""

@@ -4,7 +4,9 @@ __pycache__/
 *.pyc
 .venv
 
-config/
+config/*
+!config/sources.yaml
+!config/insat3dr.yaml
 scripts/download_large_zip.py
 data/raw
 data/intermediate
@@ -13,7 +15,22 @@ data/processed
 *.parquet
 *.pkl
 .venv
-data/
+data/*
+!data/bronze/
+data/bronze/*
+!data/bronze/insat3dr/
+data/bronze/insat3dr/*
+!data/bronze/insat3dr/aod/
+data/bronze/insat3dr/aod/*
+!data/bronze/insat3dr/aod/.gitkeep
+!data/silver/
+data/silver/*
+!data/silver/insat3dr/
+data/silver/insat3dr/*
+!data/silver/insat3dr/.gitkeep
+!data/gold/
+data/gold/*
+!data/gold/.gitkeep
 .pytest_cache/
 .coverage
 coverage.xml

@@ -1,0 +1,1 @@
+"""Validate downloaded INSAT-3DR files."""

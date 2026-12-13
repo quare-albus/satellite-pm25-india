@@ -1,0 +1,1 @@
+"""Apply quality checks to INSAT-3DR data."""

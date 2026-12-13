@@ -1,0 +1,118 @@
+# Data source registry
+# config/insat3dr.yaml
+
+source: insat3dr
+dataset_id: "3DIMG_L2G_AOD"
+
+# --------------------------------
+# Acquisition
+# --------------------------------
+
+acquisition:
+  enabled: true
+  mode: archive
+
+  date_range:
+    start_date: "2025-01-01"
+    end_date: "2025-01-01"
+
+  # MOSDAC API count limit: maximum 100 per request.
+  max_files_per_request: 20
+
+  # Do not assume every catalogue result is downloadable.
+  verify_catalogue_before_download: true
+
+  retry:
+    max_attempts: 3
+    delay_seconds: 10
+    exponential_backoff: true
+
+# --------------------------------
+# Geographic selection
+# --------------------------------
+
+geography:
+  name: India
+  bounding_box:
+    min_longitude: 68.0
+    min_latitude: 6.0
+    max_longitude: 98.0
+    max_latitude: 38.0
+
+  crs: "EPSG:4326"
+
+# --------------------------------
+# MOSDAC client
+# --------------------------------
+
+mosdac:
+  client_directory: "ingestion/insat3dr/vendor"
+  executable: "mdapi.py"
+  config_filename: "config.json"
+
+  # Credentials are read from environment variables.
+  username_env: MOSDAC_USERNAME
+  password_env: MOSDAC_PASSWORD
+
+  # The downloader will generate its local config.json.
+  generate_config_at_runtime: true
+
+# --------------------------------
+# Storage
+# --------------------------------
+
+storage:
+  bronze:
+    path: "/data/bronze/insat3dr/aod"
+    preserve_original_files: true
+
+  silver:
+    path: "/data/silver/insat3dr/aod"
+
+  manifests:
+    path: "/app/manifests/insat3dr"
+
+  logs:
+    path: "/app/logs/insat3dr"
+
+# --------------------------------
+# File validation
+# --------------------------------
+
+validation:
+  check_file_exists: true
+  check_file_size: true
+  calculate_sha256: true
+  check_hdf_readable: true
+  reject_empty_files: true
+  retain_failed_download_logs: true
+
+  # Populate these after inspecting actual HDF files.
+  expected_hdf_datasets: []
+
+# --------------------------------
+# Processing
+# --------------------------------
+
+processing:
+  enabled: false
+
+  output_variable: AOD
+  wavelength_nm: 550
+
+  preserve_quality_flags: true
+  preserve_retrieval_uncertainty: true
+  preserve_nodata: true
+
+  # Do not invent QA bit positions or dataset names.
+  # Determine these from the product documentation and HDF inspection.
+
+# --------------------------------
+# Execution
+# --------------------------------
+
+execution:
+  dry_run: true
+  skip_existing_files: true
+  generate_manifest: true
+  log_level: INFO

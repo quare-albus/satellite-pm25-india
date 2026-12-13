@@ -1,0 +1,67 @@
+# INSAT-3DR source settings
+# config/sources.yaml
+
+project:
+  name: india-air-quality
+  description: >
+    India-wide satellite and ground-observation data
+    for PM2.5 and PM10 estimation.
+  timezone: UTC
+
+sources:
+
+  insat3dr:
+    enabled: true
+    status: pilot
+
+    provider:
+      name: MOSDAC
+      organisation: ISRO
+      website: "https://www.mosdac.gov.in"
+
+    satellite:
+      name: INSAT-3DR
+      sensor: Imager
+
+    dataset:
+      product_name: "Aerosol Optical Depth"
+      dataset_id: "3DIMG_L2G_AOD"
+      processing_level: L2G
+      file_format: HDF
+      variable: AOD
+      wavelength_nm: 550
+
+    characteristics:
+      nominal_spatial_resolution_km: 10
+      nominal_temporal_resolution_minutes: 30
+      spatial_coverage: India_and_surrounding_region
+      temporal_coverage: daytime
+      notes:
+        - "AOD is a column-integrated aerosol measurement, not surface PM."
+        - "Actual granule availability and cadence must be checked in the catalogue."
+        - "Do not interpret resampling as increased native spatial resolution."
+
+    access:
+      method: MOSDAC_API
+      catalogue_url: "https://mosdac.gov.in/catalog-app/satellite.php"
+      api_manual_url: "https://www.mosdac.gov.in/downloadapi-manual"
+      official_client_url: "https://www.mosdac.gov.in/software/mdapi.zip"
+      authentication_required_for_download: true
+
+    storage:
+      raw_format: original
+      bronze_path: "data/bronze/insat3dr/aod/"
+      silver_path: "data/silver/insat3dr/aod/"
+      manifest_path: "manifests/insat3dr/"
+
+    provenance:
+      record:
+        - source_name
+        - dataset_id
+        - acquisition_date
+        - granule_id
+        - original_filename
+        - file_size_bytes
+        - checksum_sha256
+        - download_timestamp_utc
+        - processing_version

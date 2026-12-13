@@ -1,0 +1,1 @@
+"""Extract aerosol optical depth from INSAT-3DR data."""
