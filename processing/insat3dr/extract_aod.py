@@ -18,9 +18,11 @@ import yaml
 try:
     from .inspect_hdf import HDF_SUFFIXES, bronze_directory
     from .quality_control import check_file, required_dataset_names
+    from .grid import coordinates_for_grid
 except ImportError:  # Supports direct execution as ``python extract_aod.py``.
     from inspect_hdf import HDF_SUFFIXES, bronze_directory
     from quality_control import check_file, required_dataset_names
+    from grid import coordinates_for_grid
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -99,66 +101,10 @@ def coordinates_for(
     latitude_name: str,
     longitude_name: str,
 ) -> tuple[dict[str, tuple[str, np.ndarray, dict[str, Any]]], tuple[str, ...]]:
-    lat_path = find_dataset(index, latitude_name)
-    lon_path = find_dataset(index, longitude_name)
-    with h5py.File(aod_dataset.file.filename, "r") as hdf:
-        lat_ds = hdf[lat_path]
-        lon_ds = hdf[lon_path]
-        latitude = np.asarray(lat_ds[()])
-        longitude = np.asarray(lon_ds[()])
-        if latitude.ndim != 1 or longitude.ndim != 1:
-            raise ValueError("L2G Latitude and Longitude coordinate datasets must be one-dimensional.")
-
-        latitude_axis: int | None = None
-        longitude_axis: int | None = None
-        for axis in range(aod_dataset.ndim):
-            try:
-                scales = list(aod_dataset.dims[axis].items())
-            except (AttributeError, KeyError, RuntimeError, TypeError):
-                scales = []
-            for _, scale in scales:
-                leaf = scale.name.rsplit("/", 1)[-1].casefold()
-                if leaf == latitude_name.rsplit("/", 1)[-1].casefold():
-                    latitude_axis = axis
-                if leaf == longitude_name.rsplit("/", 1)[-1].casefold():
-                    longitude_axis = axis
-
-        if latitude_axis is None or longitude_axis is None:
-            shape = tuple(aod_dataset.shape)
-            direct = len(shape) == 2 and shape == (latitude.size, longitude.size)
-            reverse = len(shape) == 2 and shape == (longitude.size, latitude.size)
-            if direct and reverse:
-                raise ValueError(
-                    "AOD grid is square and dimension scales are not attached, so latitude/longitude "
-                    "axis order is ambiguous. Inspect the HDF dimensions before extracting."
-                )
-            if direct:
-                latitude_axis, longitude_axis = 0, 1
-            elif reverse:
-                latitude_axis, longitude_axis = 1, 0
-            else:
-                raise ValueError(
-                    f"AOD shape {aod_dataset.shape} does not match coordinate lengths "
-                    f"({latitude.size}, {longitude.size})."
-                )
-
-        if latitude_axis == longitude_axis:
-            raise ValueError("Latitude and Longitude scales refer to the same AOD dimension.")
-        if aod_dataset.shape[latitude_axis] != latitude.size or aod_dataset.shape[longitude_axis] != longitude.size:
-            raise ValueError("Attached coordinate scale lengths do not match the AOD grid dimensions.")
-
-        dimensions = [f"dim_{axis}" for axis in range(aod_dataset.ndim)]
-        dimensions[latitude_axis] = "latitude"
-        dimensions[longitude_axis] = "longitude"
-        coords = {
-            "latitude": ("latitude", latitude, dataset_attributes(lat_ds)),
-            "longitude": ("longitude", longitude, dataset_attributes(lon_ds)),
-        }
-        coords["latitude"][2].setdefault("standard_name", "latitude")
-        coords["latitude"][2].setdefault("units", "degrees_north")
-        coords["longitude"][2].setdefault("standard_name", "longitude")
-        coords["longitude"][2].setdefault("units", "degrees_east")
-        return coords, tuple(dimensions)
+    """Map AOD dimensions using HDF dimension scales, including time for 3D grids."""
+    return coordinates_for_grid(
+        Path(aod_dataset.file.filename), aod_dataset, index, latitude_name, longitude_name
+    )
 
 
 def sha256(path: Path) -> str:
