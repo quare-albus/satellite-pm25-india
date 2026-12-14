@@ -40,6 +40,7 @@ data = [
 [project.scripts]
 pm25-build-dataset = "satellite_pm25.merge:main"
 pm25-train = "satellite_pm25.train:main"
+pm25-pipeline = "satellite_pm25.pipeline:main"
 
 [tool.setuptools.packages.find]
 include = ["satellite_pm25*"]
